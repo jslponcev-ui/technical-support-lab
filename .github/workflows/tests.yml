@@ -11,3 +11,13 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest discover -v
+  wordpress-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash wordpress-demo.sh
+      - if: always()
+        run: docker compose logs --tail=100
+      - if: always()
+        run: docker compose down -v
