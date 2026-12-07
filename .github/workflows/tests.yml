@@ -21,3 +21,14 @@ jobs:
         run: docker compose logs --tail=100
       - if: always()
         run: docker compose down -v
+  elementor-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash wordpress-demo.sh
+      - run: bash elementor-demo.sh
+      - if: always()
+        run: docker compose logs --tail=80
+      - if: always()
+        run: docker compose down -v
