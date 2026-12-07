@@ -15,10 +15,10 @@ check "$url" 200
 check "http://127.0.0.1:8080/?page_id=99999999" 404
 docker compose exec -T wordpress mkdir -p /var/www/html/wp-content/plugins/lab-outage
 docker compose exec -T wordpress sh -c 'cat > /var/www/html/wp-content/plugins/lab-outage/lab-outage.php' < fixtures/lab-outage.php
-docker compose exec -T wordpress php -r 'require "/var/www/html/wp-load.php";require_once ABSPATH."wp-admin/includes/plugin.php";$r=activate_plugin("lab-outage/lab-outage.php");if(is_wp_error($r)){exit(1);}'
+docker compose exec -T wordpress php /dev/stdin on < fixtures/toggle.php
 check "$url&lab_outage=1" 503
 headers=$(curl -sS --max-time 15 -D - -o /dev/null "$url&lab_outage=1")
 printf '%s\n' "$headers" | grep -i '^Retry-After: 60'
-docker compose exec -T wordpress php -r 'require "/var/www/html/wp-load.php";require_once ABSPATH."wp-admin/includes/plugin.php";deactivate_plugins("lab-outage/lab-outage.php");if(is_plugin_active("lab-outage/lab-outage.php")){exit(1);}'
+docker compose exec -T wordpress php /dev/stdin off < fixtures/toggle.php
 check "$url&lab_outage=1" 200
 echo "PASS: WordPress availability restored after plugin deactivation"
