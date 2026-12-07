@@ -1,0 +1,26 @@
+services:
+  wordpress:
+    image: wordpress:6-php8.3-apache
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: lab
+      WORDPRESS_DB_PASSWORD: local-demo-only
+      WORDPRESS_DB_NAME: lab
+    depends_on:
+      - db
+    volumes:
+      - wp:/var/www/html
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: lab
+      MARIADB_USER: lab
+      MARIADB_PASSWORD: local-demo-only
+      MARIADB_ROOT_PASSWORD: disposable-root-only
+    volumes:
+      - db:/var/lib/mysql
+volumes:
+  wp:
+  db:
