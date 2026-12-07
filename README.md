@@ -1,22 +1,41 @@
-# Technical Support Lab
+# Technical Support Lab | Soporte técnico WordPress
 
-**Problem / Problema:** support tickets need consistent reproduction, classification and escalation.
+[![Tests](https://github.com/jslponcev-ui/technical-support-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/jslponcev-ui/technical-support-lab/actions/workflows/tests.yml)
 
-Run: `python diagnose.py 503 60`. This returns availability triage and preserves the Retry-After value. Try 403, 404 and 500.
+Practice lab for Level 1 web support, incident reproduction, diagnostics and safe recovery. The WordPress and MariaDB containers are local and disposable.
 
-## Local WordPress practice
+## Run the lab
+Requirements: Docker Compose, Bash and curl.
 
-The optional Compose configuration starts WordPress and MariaDB on localhost only. From the repository root run `docker compose up -d`; open http://localhost:8080 and complete setup with disposable credentials. Stop with `docker compose down`. To destroy test data intentionally, use `docker compose down -v`.
+```bash
+bash wordpress-demo.sh
+python -m unittest discover -v
+```
 
-The images have not been executed in this session. Do not expose the lab publicly or use the sample passwords in production. Install the free Elementor plugin yourself if desired; Elementor Pro is not supplied and requires a valid license.
+Open http://localhost:8080 after setup. Use disposable credentials only. The lab creates a published page and a subscriber, checks access capabilities, verifies an HTTP 404, activates a synthetic outage plugin that produces HTTP 503 and Retry-After, then deactivates it and checks restoration. It does not contact clients or production sites.
 
-| Incident | Reproduce in disposable lab | Investigate / Resolve |
-| --- | --- | --- |
-| 404 permalink | Change a published page slug and request the old URL | Check URL and permalink settings; use an appropriate redirect if needed |
-| 503 upstream | Use the offline triage script | Inspect service health and sanitized logs; respect Retry-After and bounded retries |
-| 403 access | Attempt a restricted admin operation using a non-admin test account | Verify roles and permissions; never collect passwords in tickets |
-| Plugin conflict | Use a snapshot and test a plugin change | Disable the suspected plugin on staging, reproduce, restore and document |
+| Ticket | Reproduction and acceptance criteria |
+| --- | --- |
+| WP-01 | A published page responds HTTP 200; a nonexistent page returns 404 |
+| WP-02 | Subscriber lacks permission to edit the published page or activate plugins |
+| WP-03 | Synthetic outage plugin produces 503 and Retry-After: 60 |
+| WP-04 | Deactivate the fixture plugin and verify HTTP 200 again |
 
-Record expected vs actual behavior, environment, steps, sanitized logs, solution and escalation criteria. No incident is claimed resolved in a client environment.
+See [CI logs](https://github.com/jslponcev-ui/technical-support-lab/actions) for actual execution status. A configured integration job is not proof of a successful run.
+
+## Incident handling procedure
+
+1. Record the symptoms, request, time, affected scope and expected behavior.
+2. Reproduce using a staging instance; check HTTP status and sanitized logs.
+3. Verify permissions, URLs and recent plugin or configuration changes.
+4. For plugin changes, take a backup/snapshot and obtain approval before modifying production.
+5. Verify recovery and record evidence; escalate if the issue remains unresolved.
+
+## Español
+Laboratorio reproducible para practicar diagnóstico de páginas inexistentes, permisos y fallos de disponibilidad. La prueba automática usa WordPress real en Docker, pero el fallo del plugin es inducido intencionadamente para practicar. No constituye experiencia laboral ni una incidencia de cliente.
+
+Stop with `docker compose down`. The command `docker compose down -v` deletes the disposable lab database and files. Do not run it against production.
+
+Elementor / Elementor Pro are not installed or validated. Pro requires a valid license. DNS, TLS, external hosting and production recovery remain outside this fixture.
 
 [Portfolio](https://github.com/jslponcev-ui/engineering-portfolio).
