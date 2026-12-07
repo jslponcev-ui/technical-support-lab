@@ -36,6 +36,6 @@ Laboratorio reproducible para practicar diagnóstico de páginas inexistentes, p
 
 Stop with `docker compose down`. The command `docker compose down -v` deletes the disposable lab database and files. Do not run it against production.
 
-Elementor / Elementor Pro are not installed or validated. Pro requires a valid license. DNS, TLS, external hosting and production recovery remain outside this fixture.
+Free Elementor 4.4.2 was installed and activated in the disposable lab; CI verified an actual Elementor heading rendered through WordPress. Reproduce with `bash elementor-demo.sh` after `bash wordpress-demo.sh`. [Successful integration run](https://github.com/jslponcev-ui/technical-support-lab/actions/runs/47735801752). The script downloads the current stable free plugin; the tested version is recorded in the logs. Elementor Pro is not validated and requires a valid license. DNS, TLS, external hosting and production recovery remain outside this fixture.
 
 [Portfolio](https://github.com/jslponcev-ui/engineering-portfolio).
